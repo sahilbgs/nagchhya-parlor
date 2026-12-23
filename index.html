@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F5C3E" />
+  <title>Paan Shop Khata — Live Tab &amp; WhatsApp Bill</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" class="brand" id="shopNameBtn" title="Shop settings badlein">
+          <span class="brand-logo" aria-hidden="true">🍃</span>
+          <span class="brand-text">
+            <strong id="headerShopName">Apni Paan Shop</strong>
+            <small>Live Tab &amp; WhatsApp Billing</small>
+          </span>
+        </button>
+
+        <nav class="top-nav" aria-label="Primary Navigation">
+          <button type="button" class="nav-tab active" data-view="counter">
+            <span class="nav-icon" aria-hidden="true">🧾</span>
+            <span>Counter</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="items">
+            <span class="nav-icon" aria-hidden="true">📦</span>
+            <span>Items</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="customers">
+            <span class="nav-icon" aria-hidden="true">👥</span>
+            <span>Customers</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="history">
+            <span class="nav-icon" aria-hidden="true">📊</span>
+            <span>Hisab</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="stat-pill" title="Abhi baithe hue customers">
+            <span class="dot-live"></span>
+            <span><strong id="headerActiveCount">0</strong> Active</span>
+          </div>
+          <div class="stat-pill stat-pill-sale" title="Aaj ki total sale">
+            <span>Aaj: <strong id="headerTodaySale">₹0</strong></span>
+          </div>
+          <label class="wp-switch" title="Item add hote hi WhatsApp message open ho">
+            <input type="checkbox" id="autoWpToggle" />
+            <span class="wp-switch-track">
+              <span class="wp-switch-thumb"></span>
+            </span>
+            <span class="wp-switch-label">Auto WP</span>
+          </label>
+          <button type="button" class="icon-btn" id="openSettingsBtn" title="Settings &amp; Backup" aria-label="Settings">
+            ⚙️
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- ==================== COUNTER (POS) VIEW ==================== -->
+      <section class="view active" id="view-counter" aria-label="Counter POS">
+        <div class="pos-layout">
+          <!-- Left Side: Seated Customers + Search + Catalog -->
+          <div class="pos-left">
+            <!-- Seated Customers Bar -->
+            <div class="panel seated-panel">
+              <div class="seated-header">
+                <div class="seated-title">
+                  <span class="dot-live"></span>
+                  <h2>Baithe Hue Customers</h2>
+                  <span class="badge badge-soft" id="seatedCountBadge">0</span>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btnNewCustomerTop">
+                  + Naya Customer
+                </button>
+              </div>
+              <div class="seated-strip" id="seatedStrip">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Keyword Search & Quick Add Box -->
+            <div class="panel search-panel">
+              <label for="itemSearchInput" class="search-label">
+                Item Search / Keyword Add
+                <span class="hint-inline">(Likho &amp; Enter dabao)</span>
+              </label>
+              <div class="search-box-row">
+                <div class="search-input-wrap">
+                  <span class="search-icon" aria-hidden="true">🔍</span>
+                  <input
+                    type="text"
+                    id="itemSearchInput"
+                    class="search-input"
+                    placeholder="e.g. vimal, chai, lays, biscuit, paan, gold..."
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <button type="button" class="clear-btn hidden" id="clearSearchBtn" aria-label="Clear search">✕</button>
+                </div>
+                <button type="button" class="btn btn-outline btn-custom-toggle" id="btnToggleCustomItem" title="List me na ho to turant manual item add karo">
+                  + Manual Item
+                </button>
+              </div>
+
+              <div class="search-meta-row">
+                <span id="searchResultHint" class="search-hint">Keyword type karo — matching items turant neeche aayenge</span>
+                <button type="button" class="link-btn hidden" id="btnQuickAddFromSearch"></button>
+              </div>
+
+              <!-- Inline Custom Manual Item Form -->
+              <div class="custom-item-drawer hidden" id="customItemPanel">
+                <div class="custom-drawer-title">Turant Manual Item Add Karo</div>
+                <div class="custom-grid">
+                  <input type="text" id="customItemName" class="input" placeholder="Item ka naam (e.g. Special Meetha Paan)" />
+                  <input type="number" id="customItemPrice" class="input" placeholder="₹ Rate" min="1" step="0.5" inputmode="decimal" />
+                  <input type="number" id="customItemQty" class="input" placeholder="Qty" min="1" value="1" inputmode="numeric" />
+                  <select id="customItemCategory" class="input"></select>
+                </div>
+                <div class="custom-actions">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="customSaveToCatalog" checked />
+                    <span>Is item ko hamesha ke liye menu me bhi save karo</span>
+                  </label>
+                  <div class="custom-btns">
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnCancelCustomItem">Cancel</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnAddCustomItem">+ Add to Bill</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Category Chips -->
+            <div class="category-chips" id="categoryChips" role="tablist" aria-label="Item Categories">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Quick Tap Item Grid -->
+            <div class="item-grid" id="itemGrid">
+              <!-- Populated by JS -->
+            </div>
+            <div class="empty-state hidden" id="itemEmptyState">
+              <div class="empty-emoji">🔎</div>
+              <h3>Koi item match nahi hua</h3>
+              <p>Upar <strong>"+ Manual Item"</strong> dabao ya Items menu me jaake naya item add karo.</p>
+              <button type="button" class="btn btn-primary btn-sm" id="btnEmptyCustomAdd">+ Manual Item Add Karo</button>
+            </div>
+          </div>
+
+          <!-- Right Side: Active Customer Running Bill -->
+          <aside class="pos-right" id="posRightDrawer" aria-label="Customer Active Bill">
+            <div class="bill-panel" id="activeTabPanel">
+              <!-- Populated by JS -->
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== ITEMS (MENU) VIEW ==================== -->
+      <section class="view" id="view-items" aria-label="Items Menu">
+        <div class="view-header">
+          <div>
+            <h1>Items Menu (Rate List)</h1>
+            <p class="subtitle">Apni dukan ke saare items, rate aur search keywords yahan manage karo.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnOpenAddItem">
+            + Naya Item Add Karo
+          </button>
+        </div>
+
+        <div class="panel toolbar-panel">
+          <div class="search-input-wrap grow">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="catalogSearchInput" class="search-input" placeholder="Item ya keyword search karo..." autocomplete="off" />
+          </div>
+          <select id="catalogCategoryFilter" class="input select-compact"></select>
+          <span class="badge badge-soft" id="catalogCountBadge">0 items</span>
+        </div>
+
+        <div class="catalog-grid" id="catalogList">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== CUSTOMERS VIEW ==================== -->
+      <section class="view" id="view-customers" aria-label="Customers">
+        <div class="view-header">
+          <div>
+            <h1>Customers &amp; Udhar Khata</h1>
+            <p class="subtitle">Customer ka naam aur WhatsApp number save karo — ek click me bill chalu karo.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnOpenAddCustomer">
+            + Naya Customer Add Karo
+          </button>
+        </div>
+
+        <div class="stats-grid" id="customerStatsRow"></div>
+
+        <div class="panel toolbar-panel">
+          <div class="search-input-wrap grow">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="customerSearchInput" class="search-input" placeholder="Naam ya mobile number se khojo..." autocomplete="off" />
+          </div>
+          <select id="customerFilter" class="input select-compact">
+            <option value="all">Saare Customers</option>
+            <option value="seated">Abhi Baithe Hue</option>
+            <option value="udhar">Udhar Baaki</option>
+          </select>
+        </div>
+
+        <div class="customer-list" id="customerList">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== HISTORY (HISAB) VIEW ==================== -->
+      <section class="view" id="view-history" aria-label="Hisab and Bill History">
+        <div class="view-header">
+          <div>
+            <h1>Hisab &amp; Final Bills</h1>
+            <p class="subtitle">Aaj ki kamai, Cash / UPI / Udhar breakdown, aur purane bills dobara WhatsApp karo.</p>
+          </div>
+          <button type="button" class="btn btn-outline" id="btnShareDailySummary">
+            📲 Aaj ka Hisab Copy
+          </button>
+        </div>
+
+        <div class="stats-grid" id="historyStatsRow"></div>
+
+        <div class="panel toolbar-panel">
+          <div class="search-input-wrap grow">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="historySearchInput" class="search-input" placeholder="Customer naam, number ya Bill #..." autocomplete="off" />
+          </div>
+          <select id="historyDateFilter" class="input select-compact">
+            <option value="today">Aaj (Today)</option>
+            <option value="week">Pichle 7 Din</option>
+            <option value="all">Sab Bills</option>
+          </select>
+          <select id="historyStatusFilter" class="input select-compact">
+            <option value="all">Sab Payment</option>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Udhar">Udhar (Pending)</option>
+          </select>
+        </div>
+
+        <div class="history-list" id="historyList">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Floating Bill Bar (only on small screens when in Counter view) -->
+    <div class="mobile-bill-bar hidden" id="mobileBillBar">
+      <div class="mobile-bill-info">
+        <strong id="mobileBillName">No Customer</strong>
+        <span><span id="mobileBillCount">0</span> items • <strong id="mobileBillTotal">₹0</strong></span>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="btnOpenMobileBill">Bill Dekho ↑</button>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button type="button" class="bottom-tab active" data-view="counter">
+        <span>🧾</span><small>Counter</small>
+      </button>
+      <button type="button" class="bottom-tab" data-view="items">
+        <span>📦</span><small>Items</small>
+      </button>
+      <button type="button" class="bottom-tab" data-view="customers">
+        <span>👥</span><small>Customers</small>
+      </button>
+      <button type="button" class="bottom-tab" data-view="history">
+        <span>📊</span><small>Hisab</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Mobile Bill Sheet Backdrop -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add / Edit / Seat Customer Modal -->
+  <div class="modal-overlay hidden" id="modalCustomer" role="dialog" aria-modal="true" aria-labelledby="modalCustomerTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalCustomerTitle">Naya Customer Add Karo</h3>
+        <button type="button" class="close-btn" data-close-modal="modalCustomer" aria-label="Close">✕</button>
+      </div>
+      <form id="formCustomer" class="modal-body" novalidate>
+        <input type="hidden" id="custId" />
+        <div id="custSuggestionsWrap" class="hidden">
+          <div class="field-label">Purane Customer ko Turant Bithao</div>
+          <div class="quick-cust-list" id="custSuggestions"></div>
+          <div class="divider-text"><span>ya naya number likho</span></div>
+        </div>
+
+        <div class="form-group">
+          <label for="custName" class="field-label">Customer ka Naam *</label>
+          <input type="text" id="custName" class="input" placeholder="e.g. Rahul Bhai, Amit, Raju" required />
+        </div>
+        <div class="form-group">
+          <label for="custPhone" class="field-label">WhatsApp Mobile Number *</label>
+          <div class="phone-input-wrap">
+            <span class="phone-prefix">+91</span>
+            <input type="tel" id="custPhone" class="input phone-input" placeholder="9876543210" maxlength="16" inputmode="tel" required />
+          </div>
+          <small class="field-hint">10-digit WhatsApp number — isi par item aur final bill message jayega.</small>
+        </div>
+        <div class="form-group">
+          <label for="custNote" class="field-label">Note / Pehchan (Optional)</label>
+          <input type="text" id="custNote" class="input" placeholder="e.g. Bahar table 2, Regular Chai, Sharma ji ka beta" />
+        </div>
+        <label class="checkbox-label" id="custSeatNowWrap">
+          <input type="checkbox" id="custSeatNow" checked />
+          <span>Save karke turant Counter pe active bill chalu karo</span>
+        </label>
+        <p class="form-error hidden" id="custError"></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalCustomer">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveCustomer">Save &amp; Start Bill</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Item Modal -->
+  <div class="modal-overlay hidden" id="modalItem" role="dialog" aria-modal="true" aria-labelledby="modalItemTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalItemTitle">Naya Item Add Karo</h3>
+        <button type="button" class="close-btn" data-close-modal="modalItem" aria-label="Close">✕</button>
+      </div>
+      <form id="formItem" class="modal-body" novalidate>
+        <input type="hidden" id="itemId" />
+        <div class="form-row-2">
+          <div class="form-group grow">
+            <label for="itemName" class="field-label">Item ka Naam *</label>
+            <input type="text" id="itemName" class="input" placeholder="e.g. Vimal Elaichi ₹10" required />
+          </div>
+          <div class="form-group emoji-group">
+            <label for="itemEmoji" class="field-label">Icon</label>
+            <input type="text" id="itemEmoji" class="input text-center" placeholder="🌿" maxlength="4" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="itemPrice" class="field-label">Rate (₹) *</label>
+            <input type="number" id="itemPrice" class="input" placeholder="10" min="0.5" step="0.5" inputmode="decimal" required />
+          </div>
+          <div class="form-group">
+            <label for="itemCategory" class="field-label">Category</label>
+            <select id="itemCategory" class="input"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="itemKeywords" class="field-label">Search Keywords (comma se alag likho)</label>
+          <input type="text" id="itemKeywords" class="input" placeholder="e.g. vimal, vim, gutka, masala, pan" />
+          <small class="field-hint">Counter ke search box me inme se koi bhi shabd type karoge to ye item turant dikhega!</small>
+        </div>
+        <div class="emoji-picker" id="emojiPicker" aria-label="Quick icons"></div>
+        <p class="form-error hidden" id="itemError"></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalItem">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Final Bill & WhatsApp Send Modal -->
+  <div class="modal-overlay hidden" id="modalFinalBill" role="dialog" aria-modal="true" aria-labelledby="modalFinalBillTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="modalFinalBillTitle">Final Bill &amp; WhatsApp Send</h3>
+        <button type="button" class="close-btn" data-close-modal="modalFinalBill" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="finalBillHeaderInfo" class="final-customer-box"></div>
+
+        <div class="final-split">
+          <div class="final-left">
+            <div class="field-label">Payment Mode Chuno</div>
+            <div class="pay-mode-grid" id="payModeGrid">
+              <button type="button" class="pay-mode-btn active" data-mode="Cash">💵 Cash</button>
+              <button type="button" class="pay-mode-btn" data-mode="UPI">📱 UPI</button>
+              <button type="button" class="pay-mode-btn" data-mode="Udhar">📒 Udhar</button>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="finalBillDiscount" class="field-label">Discount (₹)</label>
+                <input type="number" id="finalBillDiscount" class="input" value="0" min="0" step="1" inputmode="decimal" />
+              </div>
+              <div class="form-group">
+                <label for="finalBillNote" class="field-label">Bill Note (Optional)</label>
+                <input type="text" id="finalBillNote" class="input" placeholder="e.g. Kal denge, GPay kiya" />
+              </div>
+            </div>
+
+            <div class="final-totals-box" id="finalTotalsBox"></div>
+          </div>
+
+          <div class="final-right">
+            <div class="wp-preview-header">
+              <span class="field-label">WhatsApp Message Preview</span>
+              <button type="button" class="link-btn" id="btnCopyFinalPreview">Copy Text</button>
+            </div>
+            <pre class="wp-preview-box" id="finalBillPreview"></pre>
+          </div>
+        </div>
+
+        <div class="modal-footer modal-footer-wrap">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalFinalBill">Cancel</button>
+          <button type="button" class="btn btn-outline" id="btnSaveBillOnly">Sirf Save (No WP)</button>
+          <button type="button" class="btn btn-whatsapp btn-lg" id="btnConfirmFinalBill">
+            📲 Submit Bill &amp; Send WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay hidden" id="modalSettings" role="dialog" aria-modal="true" aria-labelledby="modalSettingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalSettingsTitle">Shop Settings &amp; WhatsApp</h3>
+        <button type="button" class="close-btn" data-close-modal="modalSettings" aria-label="Close">✕</button>
+      </div>
+      <form id="formSettings" class="modal-body">
+        <div class="form-group">
+          <label for="setShopName" class="field-label">Dukan ka Naam</label>
+          <input type="text" id="setShopName" class="input" placeholder="e.g. Sharma Paan Bhandar" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="setShopPhone" class="field-label">Dukan Mobile (Optional)</label>
+            <input type="tel" id="setShopPhone" class="input" placeholder="98XXXXXXXX" />
+          </div>
+          <div class="form-group">
+            <label for="setUpiId" class="field-label">UPI ID (Bill pe dikhega)</label>
+            <input type="text" id="setUpiId" class="input" placeholder="yourname@ybl" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="setShopAddress" class="field-label">Address / Landmark (Optional)</label>
+          <input type="text" id="setShopAddress" class="input" placeholder="e.g. Main Market, Near Chowk" />
+        </div>
+
+        <div class="settings-section">
+          <div class="field-label">WhatsApp Settings</div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="setAutoWp" />
+            <span>Har item add karte hi WhatsApp message turant open karo</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="setIncludeItemTime" checked />
+            <span>Message me item add hone ka time bhi likho</span>
+          </label>
+          <div class="form-group" style="margin-top: 10px;">
+            <label for="setWpMode" class="field-label">WhatsApp Open Mode</label>
+            <select id="setWpMode" class="input">
+              <option value="wame">wa.me (Phone App + Laptop Best)</option>
+              <option value="web">web.whatsapp.com (Sirf Desktop Browser)</option>
+            </select>
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="setSameTab" checked />
+            <span>Desktop par ek hi WhatsApp tab reuse karo (bahut saare tabs na khule)</span>
+          </label>
+          <div class="info-callout">
+            <strong>WhatsApp Note:</strong> Bina paid WhatsApp Business API ke browser se background silent auto-send WhatsApp allow nahi karta. Is app me item add hote hi <strong>ek click me WhatsApp message ready open</strong> ho jata hai — bas Send dabao! Bilkul free, koi charge nahi.
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="field-label">Data Backup (Safety ke liye)</div>
+          <div class="backup-row">
+            <button type="button" class="btn btn-outline btn-sm" id="btnExportData">⬇️ Backup Download</button>
+            <label class="btn btn-outline btn-sm file-btn">
+              ⬆️ Backup Restore
+              <input type="file" id="inputImportData" accept="application/json" hidden />
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" id="btnLoadSampleItems">🔄 Starter Items Jodo</button>
+          </div>
+          <div class="backup-row" style="margin-top: 8px;">
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="btnResetApp">🗑️ Saara Data Reset Karo</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalSettings">Close</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay hidden" id="modalConfirm" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Pakka karein?</h3>
+        <button type="button" class="close-btn" data-close-modal="modalConfirm" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="confirm-text"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnConfirmCancel">Nahi</button>
+          <button type="button" class="btn btn-danger" id="btnConfirmOk">Haan, Kar Do</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

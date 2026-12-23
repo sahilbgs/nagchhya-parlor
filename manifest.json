@@ -1,0 +1,17 @@
+{
+  "name": "Paan Shop Khata & WhatsApp Bill",
+  "short_name": "Paan Khata",
+  "description": "Indian pan shop counter app for live customer tabs, keyword item add, and instant WhatsApp bills.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F3EB",
+  "theme_color": "#0F5C3E",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
